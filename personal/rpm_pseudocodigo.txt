@@ -1,0 +1,43 @@
+La ECU (centralita) de un motor recibe lecturas constantes del sensor de revoluciones por minuto (RPM). Diseña un programa que lea el valor actual de las RPM. 
+Si el valor supera las 8500 revoluciones, el sistema debe mostrar una alerta de "Peligro: Sobrerégimen". Si es igual o inferior, debe mostrar "Régimen óptimo". 
+Si el sensor falla y manda un valor negativo, debe mostrar "Error de sensor".
+
+Tu tarea:
+Escribe en tu editor y pega aquí:
+
+Fase de Análisis: Define explícitamente cuáles son las Entradas, Salidas y Restricciones.
+
+Fase de Diseño: Escribe el pseudocódigo completo del algoritmo respetando la estructura formal (definición de variables, bloques lógicos y condicionales).
+
+
+
+---- SOLUCIÓN -------
+
+Briefing del problema:
+Como entrada tenemos el valor de las RPM del motor como un dato entero puesto que trabajamos con numeros discretos ya que no vamos a trabajar con decimales,
+luego debemos realizar un flujo de control que compruebe si las rpm se encuentran entre 0 y 8500 ya que es el rango optimo, si el valor supera las 8500 mostraremos
+por pantalla una salida de texto que muestre "Peligro: Sobrerégimen", si la lectura de las rpm esta en el rango deseado se mostrara una salida de texto que muestre
+"Régimen óptimo" y si el sensor esta mostrando un número negativo tendremos una salida de texto que sea "Error del sensor, valores negativos"
+
+Pseudocódigo:
+// DECLARACIÓN DE VARIABLES 
+Entero sensor_rpm;
+// Se podrían declarar los mensajes de error/peligro/rango optimo
+// como texto pero dado que este pseudocodigo es muy corto y no se reutilizarian
+// estas variables no lo haré en esta ocasión
+
+INICIO
+    // ENTRADAS 
+    LEER(sensor_rpm);
+
+    // CONTROL DEL RANGO DE sensor_rpm
+    SI (sensor_rpm > 8500) ENTONCES
+        ESCRIBIR("Peligro: sobrerégimen");
+    SI NO
+        SI (sensor_rpm < 0) ENTONCES
+            ESCRIBIR("Error de sensor, valores negativos");
+        SI NO 
+            ESCRIBIR("Régimen óptimo");
+        FIN SI
+    FIN SI
+FIN
