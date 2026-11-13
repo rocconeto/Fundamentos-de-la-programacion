@@ -1,4 +1,4 @@
 *.7z
-.vscode/
 *.exe
 personal/
+.vscode/

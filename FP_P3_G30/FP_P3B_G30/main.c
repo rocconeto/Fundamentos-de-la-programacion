@@ -16,10 +16,10 @@ void mostrarDia(int entero);
 void ordenarNumeros(void);
 void calculosParesImpares(int *suma_par, int *suma_impar, float *media_par, float *media_impar);
 void resultadosParesImpares(void);
-void resto(int n1, int n2);
+int resto(int n1, int n2);
 void mostrarCuadrados(int entero);
-void areaTriangulo(void);
-void hipotenusa(void);
+float areaTriangulo(float a, float b, float angulo);
+float hipotenusa(float c1, float c2);
 
 int main(void) {
     int entero, opc;
@@ -64,7 +64,11 @@ int main(void) {
                 printf("\n\t-------------------------------------\n");
                 printf("\n\tIntroduzca dos números enteros: ");
                 scanf("%d %d", &n1, &n2);
-                resto(n1, n2);
+                if (n2 == 0) {
+                    printf("\n\tATENCIÓN: no se puede dividir entre cero.\n");
+                } else {
+                    printf("\n\t***El resto de la división entera es: %d***\n", resto(n1, n2));
+                }
                 pausa();
                 break;
 
@@ -80,18 +84,36 @@ int main(void) {
                 break;
 
             case 7:
-                areaTriangulo();
+                float a, b, angulo;
+                printf("\n\tÁREA DEL TRIÁNGULO (Ley del seno)");
+                printf("\n\t----------------------------------\n");
+                printf("\n\tIntroduzca Lado 1 (cm): ");
+                scanf("%f", &a);
+                printf("\n\tIntroduzca Lado 2 (cm): ");
+                scanf("%f", &b);
+                printf("\n\t¿Cuál es el ángulo existente entre ambos?: ");
+                scanf("%f", &angulo);
+                printf("\n\t***EL ÁREA del triángulo es: %.2f cm2***\n", areaTriangulo(a, b, angulo));
                 pausa();
                 break;
 
             case 8:
-                hipotenusa();
+                float c1, c2;
+                printf("\n\tHIPOTENUSA DEL TRIÁNGULO RECTÁNGULO");
+                printf("\n\t-------------------------------------\n");
+                printf("\n\tIntroduzca Cateto 1 (cm): ");
+                scanf("%f", &c1);
+                printf("\n\tIntroduzca Cateto 2 (cm): ");
+                scanf("%f", &c2);
+                printf("\n\t***LA HIPOTENUSA del triángulo es: %.2f cm***\n", hipotenusa(c1, c2));
+                pausa();
+                break;
+            case 0:
+                mensaje_despedida();
                 pausa();
                 break;
         }
     } while (opc != 0);
-    mensaje_despedida();
-    pausa();
     return 0;
 }
 // ================================
@@ -214,7 +236,7 @@ int leer_entero(void) {
 /*                del entero introducido por el usuairio                 */
 /*************************************************************************/
 void mostrarDia(int entero) {
-    const char* dias_semana[] = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"};
+    const char* dias_semana[] = {"LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO"};
     printf("\n\tMOSTRAR DÍA DE LA SEMANA");
     printf("\n\t------------------------\n");
     printf("\n\tEl día correspondiente es: %s\n", dias_semana[entero - 1]);
@@ -263,7 +285,7 @@ void calculosParesImpares(int *suma_par, int *suma_impar, float *media_par, floa
 
 /*************************************************************************/
 /*Nombre: resultadosParesImpares                                         */
-/*Parámetros de Entrada: suma_par, suma_impar, media_par, media_impar    */
+/*Parámetros de Entrada: Ninguno                                         */
 /*Parámetros de Salida: Ninguno                                          */
 /*Precondiciones: Ninguna                                                */
 /*Tarea que realiza: Realiza cálculos con números pares e impares        */
@@ -289,15 +311,12 @@ void resultadosParesImpares(void) {
 /*Tarea que realiza: dados dos números enteros calcula el resto de la    */ 
 /*                   división entera sin usar el operador %              */
 /*************************************************************************/
-void resto(int n1, int n2) {
-    if (n2 == 0) {
-        printf("\n\tATENCIÓN: no se puede dividir entre cero.\n");
-    } else {
-        int cociente = n1 / n2;
-        int resto = n1 - (cociente * n2);
-        printf("\n\t***El resto de la división entera es: %d***\n", resto);
-    }
+int resto(int n1, int n2) {
+    int cociente = n1 / n2;
+    int resto = n1 - (cociente * n2);
+    return resto;
 }
+
 
 /**************************************************************************/
 /*Nombre: mostrarCuadrados                                                */
@@ -313,7 +332,7 @@ void mostrarCuadrados(int entero) {
     for (int i = 0; i < 3; i++) {
         int numero = entero + i;
         int cuadrado = numero * numero;
-        printf("\n\t%d al cuadrado es: ", numero);
+        printf("\n\t%d al cuadrado es ", numero);
         for (int j = 0; j < numero; j++) {
             printf(" %d ", j*2 + 1);
             if (j < numero - 1) {
@@ -329,36 +348,23 @@ void mostrarCuadrados(int entero) {
 /*Nombre: areaTriangulo                                                   */
 /*Parámetros de Entrada: a, b, angulo                                     */
 /*Parámetros de Salida: Ninguno                                           */
-/*Precondiciones: Que se haya ejecutado previamente leer_entero           */
-/*Tarea que realiza: muestra los cuadrados de entero, entero+1 y entero+2 */
+/*Precondiciones: Ninguno                                                 */
+/*Tarea que realiza: dados dos lados y el ángulo entre ellos calcula el   */
+/*                   área del triángulo                                   */
 /**************************************************************************/
-void areaTriangulo(void) {
-    float a, b, angulo;
-    printf("\n\tÁREA DEL TRIÁNGULO (Ley del seno)");
-    printf("\n\t----------------------------------\n");
-    printf("\n\tIntroduzca los lados del triángulo (cm): ");
-    scanf("%f %f", &a, &b);
-    printf("\n\tIntroduzca el ángulo entre los lados (grados): ");
-    scanf("%f", &angulo);
+float areaTriangulo(float a, float b, float angulo) {
     float area = (a * b * sin(angulo * M_PI / 180)) / 2;
-    printf("\n\t***EL ÁREA del triángulo es: %.2f cm2***\n", area);
+    return area;
 }
 
 /**************************************************************************/
 /*Nombre: hipotenusa                                                      */
 /*Parámetros de Entrada: c1, c2                                           */
 /*Parámetros de Salida: Ninguno                                           */
-/*Precondiciones: Que se haya ejecutado previamente leer_entero           */
-/*Tarea que realiza: muestra los cuadrados de entero, entero+1 y entero+2 */
+/*Precondiciones: Ninguno                                                 */
+/*Tarea que realiza: dados dos catetos calcula la hipotenusa              */
 /**************************************************************************/
-void hipotenusa(void) {
-    float c1, c2;
-    printf("\n\tHIPOTENUSA (Teorema de Pitágoras)");
-    printf("\n\t----------------------------------\n");
-    printf("\n\tIntroduzca Cateto 1 (cm): ");
-    scanf("%f", &c1);
-    printf("\n\tIntroduzca Cateto 2 (cm): ");
-    scanf("%f", &c2);
+float hipotenusa(float c1, float c2) {
     float h = sqrt(c1 * c1 + c2 * c2);
-    printf("\n\t***LA HIPOTENUSA del triángulo es: %.2f cm***\n", h);
+    return h;
 }
