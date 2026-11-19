@@ -125,7 +125,7 @@ int main(void) {
 /*Parámetros de Entrada: Ninguno                                         */
 /*Parámetros de Salida: Ninguno                                          */
 /*Precondiciones: Ninguna                                                */
-/*Tarea que realiza: Muestra por pantalla un mensaje de bienvenida         */
+/*Tarea que realiza: Muestra por pantalla un mensaje de bienvenida       */
 /*************************************************************************/
 void mensaje_bienvenida(void) {
     system("cls");
