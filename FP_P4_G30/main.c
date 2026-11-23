@@ -8,13 +8,13 @@
 //      ESTRUCTURA DE DATOS
 // ================================
 typedef struct {
-    char titulo[100];
+    char titulo[50];
     float precio;
 } Libro;
 
 typedef struct {
     int numCaseta;
-    float ventas[4];
+    int ventas[4];
 } Caseta;
 
 // ================================
@@ -23,16 +23,16 @@ typedef struct {
 void mensaje_bienvenida(void);
 void mensaje_despedida(void);
 void pausa(void);
-void registrarVentasCasetas(Caseta casetas[]);
+void registrarVentasCasetas(Caseta casetas[], Libro libros[]);
 int menu(void);
 
 // ================================
 //          SUBPROGRAMAS 
 // ================================
-void informeGeneralVentas(void);
-void mostrarInformeVentasLibros(void);
-void totalImporteCaseta(int numCaseta, float *importaTotal);
-void mostrarInformeVentasCasetas(float);
+void informeGeneralVentas(Caseta casetas[]);
+void mostrarInformeVentasLibros(Caseta casetas[], Libro libros[]);
+void totalImporteCaseta(int numCaseta, Caseta casetas[], Libro libros[], float *total);
+void mostrarInformeVentasCasetas(Caseta casetas[], Libro libros[]);
 void pasarMayusLetrasPosImpares(Libro libros[]);
 void listarLibros(Libro libros[]);
 void pasarMayusUltLetra(Libro libros[]);
@@ -44,6 +44,7 @@ void precioMedioLibros(Libro libros[], float *precioMedio);
 // ================================
 int main(void) {
     int opc;
+    float precioMedio;
     Libro libros[4] = {
         {"La noche oscura", 15.5},
         {"El cántico espiritual", 21},
@@ -59,22 +60,19 @@ int main(void) {
     setlocale(LC_ALL, "spanish"); 
 
     mensaje_bienvenida();
-    registrarVentasCasetas(casetas);
+    registrarVentasCasetas(casetas, libros);
 
     do {
         opc = menu();
         switch (opc) {
             case 1:
-                informeGeneralVentas();
+                informeGeneralVentas(casetas);
                 break;
             case 2:
-                mostrarInformeVentasLibros();
+                mostrarInformeVentasLibros(casetas, libros);
                 break;
             case 3:
-                //Hay que definir importe total dentro de informeVentasCasetas
-                mostrarInformeVentasCasetas(totalImporteCaseta(1));
-                mostrarInformeVentasCasetas(totalImporteCaseta(2));
-                mostrarInformeVentasCasetas(totalImporteCaseta(3));
+                mostrarInformeVentasCasetas(casetas, libros);
                 break;
             case 4:
                 pasarMayusLetrasPosImpares(libros);
@@ -87,11 +85,11 @@ int main(void) {
                 break;
             case 6:
                 restaurarTitulos(libros);
+                listarLibros(libros);
                 break;
             case 7:
-                float precioMedio;
                 precioMedioLibros(libros, &precioMedio);
-                printf("\n\tEl precio medio de los libros es: %.2f\n", precio
+                printf("\n\tEl precio medio de los libros es: %.2f\n", precioMedio);
                 pausa();
                 break;
             case 0:
@@ -154,16 +152,18 @@ void pausa(void) {
 /*Tarea que realiza: Permite introducir las unidades vendidas de cada    */
 /*                   libro en cada caseta                                */
 /*************************************************************************/
-void registrarVentasCasetas(Caseta casetas[]) {
+void registrarVentasCasetas(Caseta casetas[], Libro libros[]) {
     for (int i = 0; i < 3; i++) {
         printf("\nREGISTRO DE VENTAS DE LA CASETA %d:\n", casetas[i].numCaseta);
         printf("=====================================\n");
         printf("Por favor, introduzca el número de unidades vendidas de cada libro...\n\n");
         for (int j = 0; j < 4; j++) {
-            printf("Libro %s: ", libros[j].titulo);
+            printf("Libro %d: ", j + 1);
             scanf("%d", &casetas[i].ventas[j]);
         }
     }
+    printf("\n\t*******VENTAS REGISTRADAS*******\n");
+    pausa();
 }
 
 /*************************************************************************/
@@ -182,7 +182,7 @@ int menu(void) {
     printf("\t2.- Unidades vendidas de cada libro\n");
     printf("\t3.- Importe total vendido en cada caseta\n");
     printf("\t4.- Pasar a mayúscula las letras en posiciones impares de los títulos\n");
-    printf("\t5.- Pasasr a mayúscula la última letra de los títulos\n");
+    printf("\t5.- Pasar a mayúscula la última letra de los títulos\n");
     printf("\t6.- Restaurar títulos\n");
     printf("\t7.- Calcular el precio medio de los libros\n");
     printf("\t0.- Salir\n");
@@ -203,3 +203,27 @@ int menu(void) {
     }
 }
 
+void informeGeneralVentas(Caseta casetas[]) {
+    printf("\tINFORME GENERAL DE VENTAS (Unidades Vendidas)\n");
+    printf("\t-----------------------------------------------\n\n");
+    printf("\t%-8s %8s  %8s  %8s  %8s\n", "Caseta", "Libro 1", "Libro 2", "Libro 3", "Libro 4");
+    printf("\t-----------------------------------------------\n");
+    for (int i = 0; i < 3; i++) {
+        printf("\t%-8d %8d  %8d  %8d  %8d\n", casetas[i].numCaseta, casetas[i].ventas[0], casetas[i].ventas[1], casetas[i].ventas[2], casetas[i].ventas[3]);
+    }
+    pausa();
+}
+
+void mostrarInformeVentasLibros(Caseta casetas[], Libro libros[]) {
+    printf("\tINFORME DE VENTAS (Unidades vendidas de cada libro)\n");
+    printf("\t---------------------------------------------------\n\n");
+    // En la tabla se va a usar anchos fijos para que este bien alineada
+    // IMPORTANTE -> Hay que ver como arreglar que los títulos con acentos se descuadran porque en ellos la longitud de bytes != longitud de caracteres
+    printf("\t%-30s %8s  %8s  %8s  %8s\n", "Libro", "Caseta 1", "Caseta 2", "Caseta 3", "Total");
+    printf("\t---------------------------------------------------------------------\n");
+    for (int i = 0; i < 4; i++) {
+        int totalVentas = casetas[0].ventas[i] + casetas[1].ventas[i] + casetas[2].ventas[i];
+        printf("\t%-30s %8d  %8d  %8d  %8d\n", libros[i].titulo, casetas[0].ventas[i], casetas[1].ventas[i], casetas[2].ventas[i], totalVentas);
+    }
+    pausa();
+}
