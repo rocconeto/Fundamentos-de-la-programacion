@@ -60,7 +60,7 @@ int main(void) {
     setlocale(LC_ALL, "spanish"); 
 
     mensaje_bienvenida();
-    registrarVentasCasetas(casetas, libros);
+    registrarVentasCasetas(casetas);
 
     do {
         opc = menu();
@@ -100,7 +100,7 @@ int main(void) {
 }
 
 // ================================
-//    DESARROLLO DE SUBPROGRAMAS
+//    FUNCIONES DE INICIO Y MENÚ
 // ================================
 
 /*************************************************************************/
@@ -207,6 +207,10 @@ int menu(void) {
     }
 }
 
+// ================================
+//   DESARROLLO DE SUBPROGRAMAS
+// ================================
+
 /*************************************************************************/
 /*Nombre: informeGeneralVentas                                           */
 /*Parámetros de Entrada: casetas                                         */
@@ -259,7 +263,51 @@ void mostrarInformeVentasLibros(Caseta casetas[], Libro libros[]) {
 void totalImporteCaseta(int numCaseta, Caseta casetas[], Libro libros[], float *total) {
     *total = 0;
     for (int i = 0; i < 4; i++) {
-        *total += casetas[numCaseta - 1].ventas[i] * libros[i].precio;
+        *total += casetas[numCaseta].ventas[i] * libros[i].precio;
     }
 }
 
+/*************************************************************************/
+/*Nombre: mostrarInformeVentasCasetas                                    */
+/*Parámetros de Entrada: casetas, libros                                 */
+/*Parámetros de Salida: Ninguno                                          */
+/*Precondiciones: Ninguna                                                */
+/*Tarea que realiza: Muestra un informe detallado de las ventas (en €)   */
+/*                   de las ventas de cada libro en cada caseta y el     */
+/*                   total                                               */
+/*************************************************************************/
+void mostrarInformeVentasCasetas(Caseta casetas[], Libro libros[]) {
+    //Array con los totales y parciales que voy a necesitar
+    float datos[4][5] = {
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0}
+    };
+
+    for (int i=0; i<3; i++) {
+        float total = 0;
+        for (int j=0; j<4; j++) {
+            datos[i][j] = casetas[i].ventas[j] * libros[j].precio; 
+            datos[3][j] += datos[i][j];
+        }
+        totalImporteCaseta(i, casetas, libros, &total);
+        datos[i][4] = total;
+        datos[3][4] += total;
+    }
+
+
+    printf("\t\tINFORME DE VENTAS (Importe total/caseta (Euros))\n");
+    printf("\t\t================================================\n\n");
+    printf("\t%18s %7s %7s %7s %7s\n", "", "Libro 1", "Libro 2", "Libro 3", "Libro 4");
+    printf("\t--------------------------------------------------\n");
+    printf("\t%18s %7.2f %7.2f %7.2f %7.2f\n", "Precio (euros):", libros[0].precio, libros[1].precio, libros[2].precio, libros[3].precio);
+    printf("==================================================================================================================================\n");
+    printf("%15s %15s %15s %15s %15s %15s\n", "Caseta", "Libro 1 (euros)", "Libro 2 (euros)", "Libro 3 (euros)", "Libro 4 (euros)", "Total (euros)");
+    printf("-----------------------------------------------------------------------------------------------\n");
+    for (int i=0; i<3; i++) {
+        printf("%15d %15.2f %15.2f %15.2f %15.2f %15.2f\n", i+1, datos[i][0], datos[i][1], datos[i][2], datos[i][3], datos[i][4]);
+    }
+    printf("%15s %15.2f %15.2f %15.2f %15.2f %15.2f\n", "TOTALES", datos[3][0], datos[3][1], datos[3][2], datos[3][3], datos[3][4]);
+    pausa();
+}
