@@ -23,7 +23,7 @@ typedef struct {
 void mensaje_bienvenida(void);
 void mensaje_despedida(void);
 void pausa(void);
-void registrarVentasCasetas(Caseta casetas[], Libro libros[]);
+void registrarVentasCasetas(Caseta casetas[]);
 int menu(void);
 
 // ================================
@@ -47,8 +47,8 @@ int main(void) {
     float precioMedio;
     Libro libros[4] = {
         {"La noche oscura", 15.5},
-        {"El cántico espiritual", 21},
-        {"Subida al monte carmelo", 10.5},
+        {"El cantico espiritual", 21},
+        {"Subida al Monte Carmelo", 10.5},
         {"Llama de amor viva", 12.5}
     };
     Caseta casetas[3] = {
@@ -77,7 +77,6 @@ int main(void) {
             case 4:
                 pasarMayusLetrasPosImpares(libros);
                 listarLibros(libros);
-                restaurarTitulos(libros);
                 break;
             case 5:
                 pasarMayusUltLetra(libros);
@@ -152,16 +151,21 @@ void pausa(void) {
 /*Tarea que realiza: Permite introducir las unidades vendidas de cada    */
 /*                   libro en cada caseta                                */
 /*************************************************************************/
-void registrarVentasCasetas(Caseta casetas[], Libro libros[]) {
+void registrarVentasCasetas(Caseta casetas[]) {
     for (int i = 0; i < 3; i++) {
         printf("\nREGISTRO DE VENTAS DE LA CASETA %d:\n", casetas[i].numCaseta);
         printf("=====================================\n");
         printf("Por favor, introduzca el número de unidades vendidas de cada libro...\n\n");
         for (int j = 0; j < 4; j++) {
-            printf("Libro %d: ", j + 1);
-            scanf("%d", &casetas[i].ventas[j]);
+            do {
+                printf("Libro %d: ", j + 1);
+                scanf("%d", &casetas[i].ventas[j]);
+                if (casetas[i].ventas[j] < 0) {
+                    printf("\n\tATENCIÓN: el número de unidades vendidas no puede ser negativo. Inténtelo de nuevo.\n");
+                }
+            } while (casetas[i].ventas[j] < 0); 
         }
-    }
+    } 
     printf("\n\t*******VENTAS REGISTRADAS*******\n");
     pausa();
 }
@@ -203,6 +207,14 @@ int menu(void) {
     }
 }
 
+/*************************************************************************/
+/*Nombre: informeGeneralVentas                                           */
+/*Parámetros de Entrada: casetas                                         */
+/*Parámetros de Salida: Ninguno                                          */
+/*Precondiciones: Ninguna                                                */
+/*Tarea que realiza: Muestra por pantalla las ventas que ha realizado    */
+/*                   cada caseta                                         */
+/*************************************************************************/
 void informeGeneralVentas(Caseta casetas[]) {
     printf("\tINFORME GENERAL DE VENTAS (Unidades Vendidas)\n");
     printf("\t-----------------------------------------------\n\n");
@@ -214,6 +226,14 @@ void informeGeneralVentas(Caseta casetas[]) {
     pausa();
 }
 
+/*************************************************************************/
+/*Nombre: mostrarInformeVentasLibros                                     */
+/*Parámetros de Entrada: casetas, libros                                 */
+/*Parámetros de Salida: Ninguno                                          */
+/*Precondiciones: Ninguna                                                */
+/*Tarea que realiza: Muestra por pantalla las ventas de cada libro que   */
+/*                   ha realizado cada caseta                            */
+/*************************************************************************/
 void mostrarInformeVentasLibros(Caseta casetas[], Libro libros[]) {
     printf("\tINFORME DE VENTAS (Unidades vendidas de cada libro)\n");
     printf("\t---------------------------------------------------\n\n");
@@ -227,3 +247,19 @@ void mostrarInformeVentasLibros(Caseta casetas[], Libro libros[]) {
     }
     pausa();
 }
+
+/*************************************************************************/
+/*Nombre: totalImporteCaseta                                             */
+/*Parámetros de Entrada: numCaseta, casetas, libros, total               */
+/*Parámetros de Salida: Ninguno                                          */
+/*Precondiciones: Ninguna                                                */
+/*Tarea que realiza: Recibe un número de caseta y calcula y devuelve e   */
+/*                   importe total que ha registrado por las ventas      */
+/*************************************************************************/
+void totalImporteCaseta(int numCaseta, Caseta casetas[], Libro libros[], float *total) {
+    *total = 0;
+    for (int i = 0; i < 4; i++) {
+        *total += casetas[numCaseta - 1].ventas[i] * libros[i].precio;
+    }
+}
+
